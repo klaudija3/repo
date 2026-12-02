@@ -1,4 +1,5 @@
 <script setup>
+import CartToast from './components/CartToast.vue'
 import Navbar from './components/Navbar.vue'
 import Footer from './components/Footer.vue'
 </script>
@@ -6,4 +7,5 @@ import Footer from './components/Footer.vue'
   <Navbar />
   <main class="container"><RouterView /></main>
   <Footer />
+  <CartToast />
 </template>
