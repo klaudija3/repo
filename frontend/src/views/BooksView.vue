@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '../i18n'
 import { ref, computed } from 'vue'
 import BookCard from '../components/BookCard.vue'
 import { books } from '../services/bookService'
@@ -11,11 +12,11 @@ const filtered = computed(() => books.filter(book => {
 }))
 </script>
 <template>
-  <h1>Naše knjige</h1>
+  <h1>{{ t('Naše knjige') }}</h1>
   <div class="filters">
-    <input v-model="search" aria-label="Iskanje knjig" placeholder="Išči po naslovu ali avtorju" />
-    <select v-model="category" aria-label="Kategorija"><option value="">Vse kategorije</option><option v-for="item in categories" :key="item">{{ item }}</option></select>
+    <input v-model="search" :aria-label="t('Iskanje knjig')" :placeholder="t('Išči po naslovu ali avtorju')" />
+    <select v-model="category" :aria-label="t('Kategorija')"><option value="">{{ t('Vse kategorije') }}</option><option v-for="item in categories" :key="item" :value="item">{{ t(item) }}</option></select>
   </div>
-  <p v-if="!filtered.length">Ni najdenih knjig.</p>
+  <p v-if="!filtered.length">{{ t('Ni najdenih knjig.') }}</p>
   <div class="grid"><BookCard v-for="book in filtered" :key="book.id" :book="book" /></div>
 </template>

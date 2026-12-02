@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '../i18n'
 import { ref, onUnmounted } from 'vue'
 import { useCartStore } from '../stores/cart'
 
@@ -15,7 +16,7 @@ const unsubscribe = cart.$onAction(({ name, args, after }) => {
   if (name !== 'add') return
   after(() => {
     clearTimeout(timer)
-    message.value = `Knjiga »${args[0].title}« je dodana v košarico.`
+    message.value = args[0].title
     timer = setTimeout(close, 3000)
   })
 })
@@ -33,10 +34,10 @@ onUnmounted(() => {
         <div v-if="message" class="cart-toast">
           <span class="cart-toast-check" aria-hidden="true">✓</span>
           <div>
-            <strong>Dodano v košarico!</strong>
-            <div>{{ message }}</div>
+            <strong>{{ t('Dodano v košarico!') }}</strong>
+            <div>{{ t('Knjiga »{title}« je dodana v košarico.', { title: message }) }}</div>
           </div>
-          <button type="button" class="cart-toast-close" aria-label="Zapri obvestilo" @click="close">×</button>
+          <button type="button" class="cart-toast-close" :aria-label="t('Zapri obvestilo')" @click="close">×</button>
         </div>
       </Transition>
     </div>

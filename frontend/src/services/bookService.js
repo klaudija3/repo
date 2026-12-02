@@ -1,3 +1,4 @@
+import { locale } from '../i18n'
 // Začasni testni podatki; cene so izmišljene.
 export const books = [
   { id: 1, title: 'Martin Krpan', author: 'Fran Levstik', price: 12.90, category: 'Klasika', description: 'Zgodba o močnem in iznajdljivem junaku z Vrha pri Sveti Trojici.', color: '#315b48' },
@@ -9,4 +10,4 @@ export const books = [
 ]
 export const getBooks = () => books
 export const getBook = id => books.find(book => book.id === Number(id))
-export const formatPrice = value => new Intl.NumberFormat('sl-SI', { style: 'currency', currency: 'EUR' }).format(value)
+export const formatPrice = value => new Intl.NumberFormat(locale.value === 'en' ? 'en-IE' : 'sl-SI', { style: 'currency', currency: 'EUR' }).format(value)

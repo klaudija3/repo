@@ -1,18 +1,3 @@
-﻿$ErrorActionPreference = 'Stop'
-if (!(Test-Path 'src/App.vue') -or !(Test-Path 'src/stores/cart.js')) {
-    throw 'Skripto zazeni v mapi frontend.'
-}
-$utf8 = New-Object System.Text.UTF8Encoding($false)
-$appPath = (Resolve-Path 'src/App.vue').Path
-$app = [System.IO.File]::ReadAllText($appPath)
-if ($app.Contains('<CartToast')) {
-    Write-Host 'Toast je ze dodan.'
-    exit
-}
-if (!$app.Contains('<script setup>') -or !$app.Contains('<Footer />')) {
-    throw 'App.vue ima drugacno strukturo. Datoteke niso bile spremenjene.'
-}
-$toast = @'
 <script setup>
 import { ref, onUnmounted } from 'vue'
 import { useCartStore } from '../stores/cart'
@@ -68,10 +53,3 @@ onUnmounted(() => {
 .cart-toast-enter-from, .cart-toast-leave-to { opacity: 0; transform: translateY(12px); }
 @media (prefers-reduced-motion: reduce) { .cart-toast-enter-active, .cart-toast-leave-active { transition: none; } }
 </style>
-'@
-$componentPath = Join-Path (Get-Location).Path 'src/components/CartToast.vue'
-[System.IO.File]::WriteAllText($componentPath, $toast, $utf8)
-$app = $app.Replace('<script setup>', "<script setup>`r`nimport CartToast from './components/CartToast.vue'")
-$app = $app.Replace('<Footer />', "<Footer />`r`n  <CartToast />")
-[System.IO.File]::WriteAllText($appPath, $app, $utf8)
-Write-Host 'Toast je uspesno dodan.' -ForegroundColor Green
