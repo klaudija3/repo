@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '../i18n'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { getBook, formatPrice } from '../services/bookService'
@@ -8,10 +9,10 @@ const book = computed(() => getBook(route.params.id))
 const cart = useCartStore()
 </script>
 <template>
-  <RouterLink to="/books">← Nazaj na knjige</RouterLink>
+  <RouterLink to="/books">{{ t('← Nazaj na knjige') }}</RouterLink>
   <section v-if="book" class="detail card">
     <div class="cover" :style="{ background: book.color }"><span>{{ book.author }}</span><strong>{{ book.title }}</strong></div>
-    <div><small>{{ book.category }}</small><h1>{{ book.title }}</h1><p>{{ book.author }}</p><p>{{ book.description }}</p><h2>{{ formatPrice(book.price) }}</h2><button @click="cart.add(book)">Dodaj v košarico</button></div>
+    <div><small>{{ t(book.category) }}</small><h1>{{ book.title }}</h1><p>{{ book.author }}</p><p>{{ t(book.description) }}</p><h2>{{ formatPrice(book.price) }}</h2><button @click="cart.add(book)">{{ t('Dodaj v košarico') }}</button></div>
   </section>
-  <p v-else>Knjiga ne obstaja.</p>
+  <p v-else>{{ t('Knjiga ne obstaja.') }}</p>
 </template>
