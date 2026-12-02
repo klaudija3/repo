@@ -1,6 +1,9 @@
 import { ref, watch } from 'vue'
 
 const messages = {
+  "Izprazni košarico?": "Empty cart?",
+  "Ali res želiš odstraniti vse izdelke iz košarice?": "Are you sure you want to remove all items from your cart?",
+  "Prekliči": "Cancel",
   "Knjižni kotiček": "Book Corner",
   "Domov": "Home",
   "Knjige": "Books",
