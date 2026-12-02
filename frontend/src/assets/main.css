@@ -70,3 +70,60 @@ footer { text-align: center; padding: 24px; color: #536258; border-top: 1px soli
 .book .cover { height: 240px; flex-shrink: 0; }
 .book-body { flex: 1; display: flex; flex-direction: column; }
 .book-body button { margin-top: auto; width: 100%; }
+
+/* Cart alignment */
+.cart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px 110px 120px;
+  align-items: center;
+  gap: 24px;
+}
+
+.cart-row > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cart-row .quantity {
+  display: grid;
+  grid-template-columns: 44px 32px 44px;
+  align-items: center;
+  justify-content: end;
+  text-align: center;
+  gap: 8px;
+}
+
+.cart-row .quantity button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.cart-row > strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-row > .secondary {
+  width: 100%;
+}
+
+/* Mobile layout */
+@media (max-width: 650px) {
+  .cart-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .cart-row > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .cart-row .quantity {
+    justify-content: start;
+  }
+
+  .cart-row > .secondary {
+    grid-column: 1 / -1;
+  }
+}
