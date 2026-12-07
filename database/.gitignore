@@ -1,5 +1,4 @@
 # Database files
-*.sql
 *.dump
 *.backup
 postgresql/data/
