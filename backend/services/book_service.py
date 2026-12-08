@@ -473,6 +473,7 @@ class BookService:
             'format': book.format,
             'language_code': book.language_code,
             'price_cents': book.price_cents,
+            'price': round(book.price_cents / 100, 2),
             'currency': book.currency,
             'stock_quantity': book.stock_quantity,
             'weight_grams': book.weight_grams,

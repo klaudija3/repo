@@ -148,6 +148,13 @@ def get_profile():
         return jsonify({'error': 'Failed to fetch profile'}), 500
 
 
+@auth_bp.route('/me', methods=['GET'])
+@jwt_required()
+def get_me():
+    """Get current user profile (alias for /auth/profile)"""
+    return get_profile()
+
+
 @auth_bp.route('/profile', methods=['PUT'])
 @jwt_required()
 def update_profile():
