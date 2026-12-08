@@ -12,7 +12,7 @@ from flask_jwt_extended import JWTManager
 
 from config import config_dict, get_sqlalchemy_uri
 from database import DatabaseManager
-from routes import auth_bp, books_bp, stores_bp
+from routes import auth_bp, books_bp, cart_bp, checkout_bp, stores_bp
 from email_service import init_mail
 from services.encryption import init_encryption
 
@@ -86,6 +86,8 @@ def create_app(config_name='default'):
     # Register blueprints
     app.register_blueprint(auth_bp)
     app.register_blueprint(books_bp)
+    app.register_blueprint(cart_bp)
+    app.register_blueprint(checkout_bp)
     app.register_blueprint(stores_bp)
 
     # Register error handlers

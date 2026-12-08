@@ -20,6 +20,7 @@ from models.catalogue import (
     BookTranslation,
     BookImage,
     BookImageTranslation,
+    BookSpecification,
 )
 from models.commerce import (
     Review,
@@ -60,6 +61,7 @@ __all__ = [
     'BookTranslation',
     'BookImage',
     'BookImageTranslation',
+    'BookSpecification',
     # Commerce
     'Review',
     'Cart',

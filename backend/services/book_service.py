@@ -53,6 +53,7 @@ class BookService:
         book = session.query(Book).options(
             joinedload(Book.translations),
             joinedload(Book.images).joinedload(BookImage.translations),
+            joinedload(Book.specifications),
             joinedload(Book.publisher),
             joinedload(Book.supplier),
             joinedload(Book.category),
@@ -69,6 +70,7 @@ class BookService:
         book = session.query(Book).options(
             joinedload(Book.translations),
             joinedload(Book.images).joinedload(BookImage.translations),
+            joinedload(Book.specifications),
             joinedload(Book.publisher),
             joinedload(Book.supplier),
             joinedload(Book.category),
@@ -85,6 +87,7 @@ class BookService:
         book = session.query(Book).options(
             joinedload(Book.translations),
             joinedload(Book.images).joinedload(BookImage.translations),
+            joinedload(Book.specifications),
             joinedload(Book.publisher),
             joinedload(Book.supplier),
             joinedload(Book.category),
@@ -118,6 +121,7 @@ class BookService:
         query = session.query(Book).options(
             joinedload(Book.translations),
             joinedload(Book.images).joinedload(BookImage.translations),
+            joinedload(Book.specifications),
             joinedload(Book.publisher),
             joinedload(Book.category),
         )
@@ -488,11 +492,47 @@ class BookService:
             'is_available': book.stock_quantity > 0,
             'weight_grams': book.weight_grams,
             'dimensions': book.dimensions,
+            'warranty_months': book.warranty_months,
+            'warranty_description': book.warranty_description,
             'is_active': book.is_active,
             'created_at': book.created_at.isoformat() if book.created_at else None,
             'updated_at': book.updated_at.isoformat() if book.updated_at else None,
             'image': image_data,
         }
+
+        # Gallery images (all images ordered by display_order)
+        gallery_images = []
+        for img in sorted(book.images, key=lambda i: i.display_order):
+            img_trans = next(
+                (t for t in img.translations if t.language_code == language_code),
+                None
+            )
+            gallery_images.append({
+                'id': str(img.id),
+                'image_path': img.image_path,
+                'is_primary': img.is_primary,
+                'alt_text': img_trans.alt_text if img_trans else None,
+            })
+        data['images'] = gallery_images
+
+        # Warranty object
+        if book.warranty_months:
+            data['warranty'] = {
+                'months': book.warranty_months,
+                'description': book.warranty_description,
+            }
+
+        # Specifications (sorted by display_order)
+        specifications = []
+        for spec in sorted(book.specifications, key=lambda s: s.display_order):
+            specifications.append({
+                'spec_key': spec.spec_key,
+                'label': spec.label,
+                'value': spec.value,
+                'unit': spec.unit,
+                'display_order': spec.display_order,
+            })
+        data['specifications'] = specifications
 
         # Add related objects
         if book.publisher:
