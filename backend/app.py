@@ -14,7 +14,6 @@ from config import config_dict, get_sqlalchemy_uri
 from database import DatabaseManager
 from routes import auth_bp, books_bp, stores_bp
 from email_service import init_mail
-from migrations import run_all_migrations
 from services.encryption import init_encryption
 
 # Configure logging
@@ -56,12 +55,18 @@ def create_app(config_name='default'):
     # Initialize encryption
     init_encryption(config)
 
-    # Run database migrations
-    logger.info("Running database migrations...")
-    if run_all_migrations():
+    # Run database migrations via Alembic
+    logger.info("Running database migrations via Alembic...")
+    try:
+        from alembic import command
+        from alembic.config import Config
+        alembic_cfg = Config("alembic.ini")
+        # Override sqlalchemy.url with the app's database URI
+        alembic_cfg.set_main_option("sqlalchemy.url", app.config['SQLALCHEMY_DATABASE_URI'])
+        command.upgrade(alembic_cfg, "head")
         logger.info("✓ All migrations completed successfully")
-    else:
-        logger.warning("⚠ Some migrations may have failed, but continuing startup")
+    except Exception as e:
+        logger.warning(f"⚠ Migration error: {str(e)}")
 
     # Initialize email service
     init_mail(app)

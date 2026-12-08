@@ -46,7 +46,7 @@ def validate_email_format(email):
     """Validate email format"""
     try:
         from email_validator import validate_email, EmailNotValidError
-        valid = validate_email(email)
+        valid = validate_email(email, check_deliverability=False)
         return valid.email, None
     except EmailNotValidError as e:
         return None, f'Invalid email: {str(e)}'

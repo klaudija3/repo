@@ -1,5 +1,6 @@
 """Database module for SQLAlchemy connection and session management"""
 import logging
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, scoped_session
 from sqlalchemy.pool import NullPool
@@ -17,22 +18,30 @@ class DatabaseManager:
         if cls._engine is not None:
             return
 
-        # Build database URI
-        db_uri = (
-            f"postgresql+psycopg://{config.DB_USER}:{config.DB_PASSWORD}"
-            f"@{config.DB_HOST}:{config.DB_PORT}/{config.DB_NAME}"
-        )
+        # Build database URI - allow override via DATABASE_URL env var
+        database_url = os.getenv('DATABASE_URL')
+        if database_url:
+            db_uri = database_url
+            engine_options = {}
+        elif getattr(config, 'TESTING', False):
+            db_uri = 'sqlite:////tmp/test_webshop.db'
+            engine_options = {}
+        else:
+            db_uri = (
+                f"postgresql+psycopg://{config.DB_USER}:{config.DB_PASSWORD}"
+                f"@{config.DB_HOST}:{config.DB_PORT}/{config.DB_NAME}"
+            )
+            engine_options = {
+                'pool_pre_ping': True,
+                'pool_recycle': 300,
+                'pool_size': config.DB_POOL_SIZE,
+                'max_overflow': config.DB_MAX_OVERFLOW,
+            }
 
         try:
-            cls._engine = create_engine(
-                db_uri,
-                pool_pre_ping=True,
-                pool_recycle=300,
-                pool_size=config.DB_POOL_SIZE,
-                max_overflow=config.DB_MAX_OVERFLOW,
-            )
+            cls._engine = create_engine(db_uri, **engine_options)
             cls._session_factory = sessionmaker(bind=cls._engine)
-            logger.info("Database engine initialized")
+            logger.info(f"Database engine initialized: {db_uri}")
         except Exception as e:
             logger.error(f"Failed to initialize database: {str(e)}")
             raise

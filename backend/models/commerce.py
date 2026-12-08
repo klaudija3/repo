@@ -5,7 +5,7 @@ from typing import Optional, List
 
 from sqlalchemy import (
     String, Text, DateTime, Boolean, ForeignKey, Integer, SmallInteger,
-    CheckConstraint, UniqueConstraint, Index, LargeBinary, Numeric
+    CheckConstraint, UniqueConstraint, Index, LargeBinary, Numeric, func
 )
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -32,10 +32,10 @@ class Review(Base):
     title: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
     comment: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()', onupdate='now()'
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
     # Relationships
@@ -60,10 +60,10 @@ class Cart(Base):
         nullable=False, unique=True
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()', onupdate='now()'
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
     # Relationships
@@ -86,7 +86,7 @@ class CartItem(Base):
     )
     quantity: Mapped[int] = mapped_column(Integer, CheckConstraint('quantity > 0'), nullable=False)
     added_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
 
     # Relationships
@@ -124,10 +124,10 @@ class Order(Base):
     total_cents: Mapped[int] = mapped_column(Integer, CheckConstraint('total_cents >= 0'), nullable=False)
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()', onupdate='now()'
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
     # Relationships
@@ -214,7 +214,7 @@ class OrderAddress(Base):
     nonce: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
     key_version: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
 
     # Relationship

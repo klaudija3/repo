@@ -5,7 +5,7 @@ from typing import Optional, List
 
 from sqlalchemy import (
     String, DateTime, Boolean, ForeignKey, Index, Text, LargeBinary,
-    SmallInteger, CheckConstraint, UniqueConstraint
+    SmallInteger, CheckConstraint, UniqueConstraint, func
 )
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -25,10 +25,11 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     email_verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()', onupdate='now()'
+        DateTime(timezone=True), server_default=func.now(),
+        onupdate=func.now(), nullable=False
     )
 
     # Relationships
@@ -49,7 +50,7 @@ class User(Base):
     orders: Mapped[List['Order']] = relationship(back_populates='user')
 
     __table_args__ = (
-        Index('uq_users_email_lower', 'email', unique=True, postgresql_ops={'email': 'lower'}),
+        Index('uq_users_email_lower', func.lower('email'), unique=True),
     )
 
     def __repr__(self):
@@ -66,10 +67,10 @@ class UserCredentials(Base):
     )
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     password_changed_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
 
     # Relationship
@@ -88,7 +89,7 @@ class UserPrivateData(Base):
     nonce: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
     key_version: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()', onupdate='now()'
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
     # Relationship
@@ -112,10 +113,10 @@ class UserAddress(Base):
     is_default_shipping: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_default_billing: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()', onupdate='now()'
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
     # Relationship
@@ -144,7 +145,7 @@ class PasswordResetToken(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
 
     # Relationship

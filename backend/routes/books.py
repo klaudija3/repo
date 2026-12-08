@@ -2,7 +2,7 @@
 import logging
 import uuid
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 
 from services.book_service import get_book_service
 
@@ -27,16 +27,31 @@ def list_books():
         search = request.args.get('search')
         min_price = request.args.get('min_price')
         max_price = request.args.get('max_price')
+        availability = request.args.get('availability')
         sort_by = request.args.get('sort_by', 'created_at')
         sort_order = request.args.get('sort_order', 'desc')
 
         # Validate sort_by
         allowed_sort = ['created_at', 'updated_at', 'title', 'author', 'price_cents', 'publication_year']
         if sort_by not in allowed_sort:
-            sort_by = 'created_at'
+            if sort_by == 'price':
+                sort_by = 'price_cents'
+            else:
+                sort_by = 'created_at'
 
         if sort_order not in ('asc', 'desc'):
             sort_order = 'desc'
+
+        # Validate price range
+        min_price_val = int(min_price) if min_price else None
+        max_price_val = int(max_price) if max_price else None
+        if min_price_val is not None and max_price_val is not None and min_price_val > max_price_val:
+            return jsonify({'error': 'min_price cannot exceed max_price'}), 400
+
+        # Validate availability
+        allowed_availability = ['in_stock', 'out_of_stock', 'all']
+        if availability and availability not in allowed_availability:
+            return jsonify({'error': 'Invalid availability value. Must be one of: in_stock, out_of_stock, all'}), 400
 
         book_service = get_book_service()
 
@@ -50,11 +65,27 @@ def list_books():
             format=format,
             is_active=is_active.lower() == 'true' if is_active else True,
             search=search,
-            min_price=int(min_price) if min_price else None,
-            max_price=int(max_price) if max_price else None,
+            min_price=min_price_val,
+            max_price=max_price_val,
+            availability=availability,
             sort_by=sort_by,
             sort_order=sort_order,
         )
+
+        # Add filter metadata to response
+        result['filters'] = {
+            'category_id': category_id,
+            'publisher_id': publisher_id,
+            'supplier_id': supplier_id,
+            'format': format,
+            'is_active': is_active,
+            'search': search,
+            'min_price': min_price,
+            'max_price': max_price,
+            'availability': availability,
+            'sort_by': sort_by,
+            'sort_order': sort_order,
+        }
 
         return jsonify(result), 200
 

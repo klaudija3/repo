@@ -127,7 +127,7 @@ class TestingConfig(Config):
     """Testing configuration"""
     TESTING = True
     JWT_SECRET_KEY = 'test-secret-key'
-    ENCRYPTION_KEY = 'dGVzdC1lbmNyeXB0aW9uLWtleS1mb3ItdGVzdGluZw=='  # base64 test key
+    ENCRYPTION_KEY = 'dGVzdC1rZXktMTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM='  # base64 of 32-byte test key
 
 # Config dictionary
 config_dict = {
@@ -140,6 +140,14 @@ config_dict = {
 
 def get_sqlalchemy_uri(config):
     """Build SQLAlchemy database URI from config."""
+    # Allow override via DATABASE_URL env var
+    database_url = os.getenv('DATABASE_URL')
+    if database_url:
+        return database_url
+    
+    # Use file-based SQLite for testing (in-memory gives fresh DB per connection)
+    if config.TESTING:
+        return 'sqlite:////tmp/test_webshop.db'
     return (
         f"postgresql+psycopg://{config.DB_USER}:{config.DB_PASSWORD}"
         f"@{config.DB_HOST}:{config.DB_PORT}/{config.DB_NAME}"

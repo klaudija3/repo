@@ -5,7 +5,7 @@ from typing import Optional, List
 
 from sqlalchemy import (
     String, Text, DateTime, Boolean, ForeignKey, Integer, SmallInteger,
-    CheckConstraint, UniqueConstraint, Index, LargeBinary, Numeric
+    CheckConstraint, UniqueConstraint, Index, LargeBinary, Numeric, func
 )
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -32,7 +32,7 @@ class Publisher(Base):
     name: Mapped[str] = mapped_column(String(200), nullable=False, unique=True)
     website: Mapped[Optional[str]] = mapped_column(String(2048), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
 
     # Relationships
@@ -52,7 +52,7 @@ class Supplier(Base):
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     website: Mapped[Optional[str]] = mapped_column(String(2048), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
 
     # Relationships
@@ -74,7 +74,7 @@ class Category(Base):
         PG_UUID(as_uuid=True), ForeignKey('categories.id', ondelete='SET NULL'), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
 
     # Relationships
@@ -130,10 +130,10 @@ class Book(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()', onupdate='now()'
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
     # Relationships
@@ -193,7 +193,7 @@ class BookImage(Base):
     display_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
 
     # Relationships

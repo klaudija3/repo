@@ -108,6 +108,7 @@ class BookService:
         search: Optional[str] = None,
         min_price: Optional[int] = None,
         max_price: Optional[int] = None,
+        availability: Optional[str] = None,
         sort_by: str = 'created_at',
         sort_order: str = 'desc',
     ) -> Dict[str, Any]:
@@ -142,6 +143,14 @@ class BookService:
 
         if max_price is not None:
             query = query.filter(Book.price_cents <= max_price)
+
+        # Availability filter
+        if availability:
+            if availability == 'in_stock':
+                query = query.filter(Book.stock_quantity > 0)
+            elif availability == 'out_of_stock':
+                query = query.filter(Book.stock_quantity == 0)
+            # 'all' or invalid values - no additional filter
 
         if search:
             search_term = f"%{search}%"
@@ -476,6 +485,7 @@ class BookService:
             'price': round(book.price_cents / 100, 2),
             'currency': book.currency,
             'stock_quantity': book.stock_quantity,
+            'is_available': book.stock_quantity > 0,
             'weight_grams': book.weight_grams,
             'dimensions': book.dimensions,
             'is_active': book.is_active,

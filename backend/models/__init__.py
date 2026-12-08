@@ -3,6 +3,7 @@ Models Package
 
 Exports all database models for the application.
 """
+from models.base import Base, TimestampMixin, UUIDMixin
 from models.identity import (
     User,
     UserCredentials,
@@ -40,6 +41,10 @@ from models.stores import (
 )
 
 __all__ = [
+    # Base classes
+    'Base',
+    'TimestampMixin',
+    'UUIDMixin',
     # Identity
     'User',
     'UserCredentials',

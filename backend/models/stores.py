@@ -5,7 +5,7 @@ from typing import Optional, List
 
 from sqlalchemy import (
     String, Text, DateTime, Boolean, ForeignKey, Integer, SmallInteger,
-    CheckConstraint, UniqueConstraint, Index, LargeBinary, Numeric, Time
+    CheckConstraint, UniqueConstraint, Index, LargeBinary, Numeric, Time, func
 )
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -31,7 +31,7 @@ class Store(Base):
     timezone: Mapped[str] = mapped_column(String(64), nullable=False, default='Europe/Ljubljana')
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
 
     # Relationships
@@ -109,7 +109,7 @@ class StoreNotice(Base):
     ends_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
 
     # Relationships
@@ -157,7 +157,7 @@ class StoreImage(Base):
     display_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default='now()'
+        DateTime(timezone=True), server_default=func.now()
     )
 
     # Relationships
