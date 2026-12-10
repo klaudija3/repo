@@ -4,7 +4,29 @@
 **Status projekta:** V razvoju
 
 ## Opis projekta
+# Knjižni kotiček
 
+**Predmet:** Razvoj programske opreme  
+**Status projekta:** V razvoju
+
+## Opis projekta
+
+Cilj projekta je razvoj funkcionalne spletne trgovine za prodajo knjig, ki uporabnikom omogoča pregledovanje knjig, iskanje, filtriranje, upravljanje nakupovalne košarice in oddajo naročil.
+
+Aplikacija bo vključevala tudi administrativni del za upravljanje knjig, kategorij, zaloge, uporabnikov in naročil. Poudarek bo na preglednosti, varnosti in enostavni uporabi na različnih napravah.
+
+## Uporabljene tehnologije
+
+| Tehnologija | Namen uporabe |
+| --- | --- |
+| [PostgreSQL](https://www.postgresql.org/) | Odprtokodna relacijska podatkovna baza za shranjevanje knjig, uporabnikov in naročil. |
+| [Python](https://www.python.org/) | Programski jezik za razvoj zalednega dela aplikacije. |
+| [Flask](https://flask.palletsprojects.com/) | Lahko spletno ogrodje za implementacijo REST API-ja in poslovne logike. |
+| [Vue.js](https://vuejs.org/) | Ogrodje za razvoj interaktivnega uporabniškega vmesnika. |
+| [GitHub](https://github.com/) | Gostovanje izvorne kode, upravljanje različic z Gitom in sodelovanje razvijalcev. |
+| [Jira](https://www.atlassian.com/software/jira) | Načrtovanje sprintov, razdeljevanje nalog in spremljanje napredka. |
+| [NGINX](https://nginx.org/) | Povratni posredniški strežnik in porazdeljevanje obremenitve (load balancing). |
+| [cloudflared](https://github.com/cloudflare/cloudflared) | Usmerjanje spletnega prometa do aplikacije prek Cloudflare Tunnel. |
 Cilj projekta je razvoj funkcionalne spletne trgovine za prodajo knjig, ki uporabnikom omogoča pregledovanje knjig, iskanje, filtriranje, upravljanje nakupovalne košarice in oddajo naročil.
 
 Aplikacija bo vključevala tudi administrativni del za upravljanje knjig, kategorij, zaloge, uporabnikov in naročil. Poudarek bo na preglednosti, varnosti in enostavni uporabi na različnih napravah.
@@ -32,10 +54,22 @@ Aplikacija bo vključevala tudi administrativni del za upravljanje knjig, katego
 - Iskanje knjig po naslovu in avtorju.
 - Filtriranje knjig po kategoriji in ceni.
 - Razvrščanje knjig po ceni in naslovu.
+### 1. Knjige in kategorije
+
+- Prikaz vseh knjig.
+- Prikaz podrobnosti knjige (naslov, avtor, opis, cena, naslovnica in zaloga).
+- Razvrščanje knjig po kategorijah oziroma žanrih.
+- Iskanje knjig po naslovu in avtorju.
+- Filtriranje knjig po kategoriji in ceni.
+- Razvrščanje knjig po ceni in naslovu.
+
+### 2. Registracija in prijava
 
 ### 2. Registracija in prijava
 
 - Registracija novih uporabnikov.
+- Prijava z e-poštnim naslovom in geslom ter odjava.
+- Varno shranjevanje gesel z zgoščevanjem.
 - Prijava z e-poštnim naslovom in geslom ter odjava.
 - Varno shranjevanje gesel z zgoščevanjem.
 - Preverjanje pravilnosti prijavnih podatkov.
@@ -44,6 +78,7 @@ Aplikacija bo vključevala tudi administrativni del za upravljanje knjig, katego
 - Razlikovanje med običajnimi uporabniki in administratorji.
 
 ### 3. Uporabniški profil
+
 
 - Pregled uporabniškega profila.
 - Urejanje osebnih podatkov.
@@ -54,10 +89,14 @@ Aplikacija bo vključevala tudi administrativni del za upravljanje knjig, katego
 
 - Dodajanje in odstranjevanje knjig iz košarice.
 - Spreminjanje količine knjig.
+
+- Dodajanje in odstranjevanje knjig iz košarice.
+- Spreminjanje količine knjig.
 - Prikaz skupne vrednosti košarice.
 - Praznjenje nakupovalne košarice.
 
 ### 5. Naročila
+
 
 - Oddaja naročila.
 - Vnos podatkov za dostavo.
@@ -70,18 +109,26 @@ Aplikacija bo vključevala tudi administrativni del za upravljanje knjig, katego
 
 - Dodajanje, urejanje in brisanje knjig.
 - Upravljanje kategorij knjig in zaloge.
+
+- Dodajanje, urejanje in brisanje knjig.
+- Upravljanje kategorij knjig in zaloge.
 - Pregled in upravljanje naročil.
 - Spreminjanje statusa naročil.
 - Pregled in upravljanje uporabnikov.
 
 ### 7. Uporabniški vmesnik
 
+
 - Odziven prikaz na računalnikih, tablicah in mobilnih napravah.
+- Pregledna navigacija po spletni knjigarni.
 - Pregledna navigacija po spletni knjigarni.
 - Obrazci za registracijo in prijavo.
 - Preverjanje pravilnosti vnesenih podatkov.
 - Prikaz obvestil in sporočil o napakah.
 
+## Arhitektura aplikacije
+
+Uporabniški vmesnik bo razvit v Vue.js in bo prek REST API-ja komuniciral z zalednim delom, razvitim v Pythonu z ogrodjem Flask. Zaledni del bo dostopal do podatkovne baze PostgreSQL. Za posredovanje zahtev in porazdeljevanje obremenitve bo uporabljen NGINX, za zunanji dostop pa cloudflared.
 
 ## Namestitev in zagon
 
@@ -114,6 +161,23 @@ Administrator bo prek zaščitenega administrativnega vmesnika upravljal knjige,
 
 Zaslonski posnetki uporabniškega vmesnika bodo dodani, ko bodo ustrezne funkcionalnosti razvite.
 
+## Razvojni načrt (Roadmap)
+
+Projekt je načrtovan v devetih enotedenskih sprintih. Predlagana razdelitev dela je naslednja:
+
+| Sprint | Načrtovane naloge |
+| --- | --- |
+| 1 | Načrtovanje projekta, priprava razvojnega okolja, GitHub in Jira. |
+| 2 | Načrtovanje podatkovne baze in vzpostavitev zalednega dela. |
+| 3 | Prikaz knjig, kategorij in podrobnosti knjig. |
+| 4 | Iskanje, filtriranje in razvrščanje knjig. |
+| 5 | Registracija, prijava in uporabniški profil. |
+| 6 | Nakupovalna košarica. |
+| 7 | Oddaja naročil in pregled zgodovine naročil. |
+| 8 | Administrativni vmesnik in upravljanje zaloge. |
+| 9 | Testiranje, odpravljanje napak, namestitev in končna predstavitev. |
+
+Razvojni načrt bomo prilagajali glede na dejanski napredek in povratne informacije profesorja.
 
 ## Testiranje
 
