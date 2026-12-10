@@ -114,23 +114,6 @@ Administrator bo prek zaščitenega administrativnega vmesnika upravljal knjige,
 
 Zaslonski posnetki uporabniškega vmesnika bodo dodani, ko bodo ustrezne funkcionalnosti razvite.
 
-## Razvojni načrt (Roadmap)
-
-Projekt je načrtovan v devetih enotedenskih sprintih. Predlagana razdelitev dela je naslednja:
-
-| Sprint | Načrtovane naloge |
-| --- | --- |
-| 1 | Načrtovanje projekta, priprava razvojnega okolja, GitHub in Jira. |
-| 2 | Načrtovanje podatkovne baze in vzpostavitev zalednega dela. |
-| 3 | Prikaz knjig, kategorij in podrobnosti knjig. |
-| 4 | Iskanje, filtriranje in razvrščanje knjig. |
-| 5 | Registracija, prijava in uporabniški profil. |
-| 6 | Nakupovalna košarica. |
-| 7 | Oddaja naročil in pregled zgodovine naročil. |
-| 8 | Administrativni vmesnik in upravljanje zaloge. |
-| 9 | Testiranje, odpravljanje napak, namestitev in končna predstavitev. |
-
-Razvojni načrt bomo prilagajali glede na dejanski napredek in povratne informacije profesorja.
 
 ## Testiranje
 
