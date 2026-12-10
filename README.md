@@ -82,9 +82,6 @@ Aplikacija bo vključevala tudi administrativni del za upravljanje knjig, katego
 - Preverjanje pravilnosti vnesenih podatkov.
 - Prikaz obvestil in sporočil o napakah.
 
-## Arhitektura aplikacije
-
-Uporabniški vmesnik bo razvit v Vue.js in bo prek REST API-ja komuniciral z zalednim delom, razvitim v Pythonu z ogrodjem Flask. Zaledni del bo dostopal do podatkovne baze PostgreSQL. Za posredovanje zahtev in porazdeljevanje obremenitve bo uporabljen NGINX, za zunanji dostop pa cloudflared.
 
 ## Namestitev in zagon
 
