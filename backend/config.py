@@ -9,6 +9,7 @@ class Config:
     """Base configuration"""
     # Flask
     DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
+    TESTING = False  # Default for all configs; overridden by TestingConfig
     FLASK_ENV = os.getenv('FLASK_ENV', 'development')
     SECRET_KEY = os.getenv('SECRET_KEY', 'dev-secret-change-in-production')
 
@@ -144,9 +145,9 @@ def get_sqlalchemy_uri(config):
     database_url = os.getenv('DATABASE_URL')
     if database_url:
         return database_url
-    
-    # Use file-based SQLite for testing (in-memory gives fresh DB per connection)
-    if config.TESTING:
+
+    # Use file-based SQLite for testing
+    if getattr(config, 'TESTING', False):
         return 'sqlite:////tmp/test_webshop.db'
     return (
         f"postgresql+psycopg://{config.DB_USER}:{config.DB_PASSWORD}"

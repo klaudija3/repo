@@ -11,7 +11,29 @@ CREATE TABLE languages (
 
 INSERT INTO languages (code, name, is_active) VALUES
     ('sl', 'Slovenian', TRUE),
-    ('en', 'English', TRUE)
+    ('en', 'English', TRUE),
+    ('de', 'German', TRUE),
+    ('fr', 'French', TRUE),
+    ('it', 'Italian', TRUE),
+    ('es', 'Spanish', TRUE),
+    ('pl', 'Polish', TRUE),
+    ('hr', 'Croatian', TRUE),
+    ('cs', 'Czech', TRUE),
+    ('sk', 'Slovak', TRUE),
+    ('hu', 'Hungarian', TRUE),
+    ('ro', 'Romanian', TRUE),
+    ('bg', 'Bulgarian', TRUE),
+    ('el', 'Greek', TRUE),
+    ('pt', 'Portuguese', TRUE),
+    ('nl', 'Dutch', TRUE),
+    ('da', 'Danish', TRUE),
+    ('fi', 'Finnish', TRUE),
+    ('sv', 'Swedish', TRUE),
+    ('lt', 'Lithuanian', TRUE),
+    ('lv', 'Latvian', TRUE),
+    ('et', 'Estonian', TRUE),
+    ('mt', 'Maltese', TRUE),
+    ('ga', 'Irish', TRUE)
 ON CONFLICT (code) DO NOTHING;
 
 -- Users

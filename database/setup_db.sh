@@ -11,6 +11,8 @@
 #   --db-type TYPE          Database type: postgresql or sqlite (default: postgresql)
 #   --sqlite-path PATH      SQLite database path (default: ./webshop.sqlite)
 #   --non-interactive       Run without prompts (use .env or defaults)
+#   --install-pg            Install PostgreSQL if not present (Linux/macOS)
+#   --force                 Force re-run: drop and recreate development database
 #   --help                  Show this help
 
 set -euo pipefail
@@ -33,6 +35,8 @@ PG_PASSWORD=""
 SQLITE_DB_PATH="${SCRIPT_DIR}/webshop.sqlite"
 AUTO_CREATE_DB="true"
 AUTO_RUN_SCHEMA="true"
+INSTALL_PG=false
+FORCE=false
 
 # CLI overrides storage
 CLI_ARGS=()
@@ -41,7 +45,7 @@ NON_INTERACTIVE=false
 # Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
+YELLOW='\033[0;33m'
 BLUE='\033[0;34m'
 CYAN='\033[0;36m'
 NC='\033[0m'
@@ -70,6 +74,8 @@ Options:
   --db-type TYPE          Database type: postgresql or sqlite (default: postgresql)
   --sqlite-path PATH      SQLite database file path (default: ./webshop.sqlite)
   --non-interactive       Run without prompts (use .env or defaults)
+  --install-pg            Install PostgreSQL if not present (Linux/macOS)
+  --force                 Force re-run: drop and recreate development database
   --help                  Show this help
 
 Configuration priority (highest to lowest):
@@ -86,6 +92,8 @@ Examples:
   $0 --non-interactive                        # Use .env or defaults, no prompts
   $0 --port 5433 --dbname myshop             # Override specific settings
   $0 --db-type sqlite --non-interactive       # Force SQLite, no prompts
+  $0 --install-pg --non-interactive           # Install PostgreSQL + setup
+  $0 --force --non-interactive                # Drop and recreate dev database
 EOF
 }
 
@@ -103,6 +111,8 @@ parse_args() {
             --db-type) DB_TYPE="$2"; CLI_ARGS+=("$1" "$2"); shift 2 ;;
             --sqlite-path) SQLITE_DB_PATH="$2"; CLI_ARGS+=("$1" "$2"); shift 2 ;;
             --non-interactive) NON_INTERACTIVE=true; shift ;;
+            --install-pg) INSTALL_PG=true; shift ;;
+            --force) FORCE=true; shift ;;
             --help) show_help; exit 0 ;;
             *) log_error "Unknown option: $1"; show_help; exit 1 ;;
         esac
@@ -147,6 +157,140 @@ apply_cli_overrides() {
 }
 
 # ============================================================================
+# OS DETECTION
+# ============================================================================
+detect_os() {
+    if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+        echo "linux"
+    elif [[ "$OSTYPE" == "darwin"* ]]; then
+        echo "macos"
+    else
+        echo "unknown"
+    fi
+}
+
+detect_linux_distro() {
+    if [[ -f /etc/os-release ]]; then
+        . /etc/os-release
+        echo "$ID"
+    else
+        echo "unknown"
+    fi
+}
+
+# ============================================================================
+# POSTGRESQL INSTALLATION
+# ============================================================================
+is_postgres_installed() {
+    command -v psql >/dev/null 2>&1 || command -v pg_ctl >/dev/null 2>&1
+}
+
+is_postgres_running() {
+    pg_isready -h "$PG_HOST" -p "$PG_PORT" -U "$PG_USER" >/dev/null 2>&1
+}
+
+install_postgres_linux() {
+    local distro
+    distro=$(detect_linux_distro)
+
+    log_info "Detected Linux distribution: $distro"
+
+    case "$distro" in
+        debian|ubuntu|linuxmint|pop)
+            log_info "Installing PostgreSQL on Debian/Ubuntu..."
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql postgresql-contrib libpq-dev
+            ;;
+        arch|manjaro)
+            log_info "Installing PostgreSQL on Arch Linux..."
+            sudo pacman -S --noconfirm postgresql
+            ;;
+        fedora|rhel|centos|rocky|alma)
+            log_info "Installing PostgreSQL on Fedora/RHEL..."
+            sudo dnf install -y postgresql postgresql-server postgresql-devel
+            ;;
+        opensuse*|sles|suse)
+            log_info "Installing PostgreSQL on openSUSE/SUSE..."
+            sudo zypper install -y postgresql postgresql-devel
+            ;;
+        *)
+            log_error "Unsupported Linux distribution: $distro"
+            log_info "Please install PostgreSQL manually and re-run this script."
+            exit 1
+            ;;
+    esac
+}
+
+install_postgres_macos() {
+    log_info "Installing PostgreSQL on macOS..."
+    if command -v brew >/dev/null 2>&1; then
+        brew install postgresql
+    else
+        log_error "Homebrew not found. Please install Homebrew first, then re-run."
+        exit 1
+    fi
+}
+
+install_postgres() {
+    local os
+    os=$(detect_os)
+
+    case "$os" in
+        linux)
+            install_postgres_linux
+            ;;
+        macos)
+            install_postgres_macos
+            ;;
+        *)
+            log_error "Cannot auto-install PostgreSQL on this OS."
+            log_info "Please install PostgreSQL manually and re-run this script."
+            exit 1
+            ;;
+    esac
+}
+
+start_postgres_linux() {
+    local distro
+    distro=$(detect_linux_distro)
+
+    case "$distro" in
+        debian|ubuntu|linuxmint|pop)
+            sudo systemctl start postgresql 2>/dev/null || sudo service postgresql start 2>/dev/null || true
+            ;;
+        arch|manjaro)
+            sudo systemctl start postgresql 2>/dev/null || true
+            ;;
+        fedora|rhel|centos|rocky|alma)
+            sudo systemctl start postgresql 2>/dev/null || true
+            ;;
+        opensuse*|sles|suse)
+            sudo systemctl start postgresql 2>/dev/null || true
+            ;;
+    esac
+}
+
+start_postgres_macos() {
+    if command -v brew >/dev/null 2>&1; then
+        brew services start postgresql 2>/dev/null || true
+    fi
+}
+
+start_postgres() {
+    local os
+    os=$(detect_os)
+
+    case "$os" in
+        linux)
+            start_postgres_linux
+            ;;
+        macos)
+            start_postgres_macos
+            ;;
+    esac
+}
+
+# ============================================================================
 # INTERACTIVE QUESTIONNAIRE
 # ============================================================================
 run_questionnaire() {
@@ -176,7 +320,7 @@ run_questionnaire() {
         # PostgreSQL configuration
         echo
         log_info "--- PostgreSQL Configuration ---"
-        
+
         log_prompt "Host [$PG_HOST]: "
         read -r input
         PG_HOST="${input:-$PG_HOST}"
@@ -293,6 +437,7 @@ create_pg_database() {
     if [[ "$AUTO_CREATE_DB" != "true" ]]; then
         return 0
     fi
+
     log_info "Creating database '$PG_DBNAME'..."
     PGPASSWORD="$PG_PASSWORD" psql \
         -h "$PG_HOST" \
@@ -300,14 +445,35 @@ create_pg_database() {
         -U "$PG_USER" \
         -d "postgres" \
         -c "CREATE DATABASE $PG_DBNAME;" 2>/dev/null || {
-        log_warn "Database '$PG_DBNAME' may already exist"
+    log_warn "Database '$PG_DBNAME' may already exist"
     }
+
+    # If --force, drop and recreate
+    if [[ "$FORCE" == "true" ]]; then
+        log_warn "Force mode: dropping and recreating database '$PG_DBNAME'..."
+        PGPASSWORD="$PG_PASSWORD" psql \
+            -h "$PG_HOST" \
+            -p "$PG_PORT" \
+            -U "$PG_USER" \
+            -d "postgres" \
+            -c "DROP DATABASE IF EXISTS $PG_DBNAME;" 2>/dev/null || true
+        PGPASSWORD="$PG_PASSWORD" psql \
+            -h "$PG_HOST" \
+            -p "$PG_PORT" \
+            -U "$PG_USER" \
+            -d "postgres" \
+            -c "CREATE DATABASE $PG_DBNAME;" 2>/dev/null || {
+            log_error "Failed to create database '$PG_DBNAME'"
+            exit 1
+        }
+    fi
 }
 
 run_pg_schema() {
     if [[ "$AUTO_RUN_SCHEMA" != "true" ]]; then
         return 0
     fi
+
     log_info "Running schema.sql against '$PG_DBNAME'..."
     PGPASSWORD="$PG_PASSWORD" psql \
         -h "$PG_HOST" \
@@ -352,7 +518,7 @@ check_sqlite() {
 setup_sqlite() {
     log_info "Setting up SQLite database at $SQLITE_DB_PATH"
     local sqlite_schema="${SCRIPT_DIR}/schema.sqlite.sql"
-    
+
     log_info "Converting schema for SQLite..."
     sed \
         -e 's/BIGINT GENERATED ALWAYS AS IDENTITY/INTEGER PRIMARY KEY AUTOINCREMENT/g' \
@@ -368,10 +534,10 @@ setup_sqlite() {
         -e '/GRANT/d' \
         -e '/COMMENT ON/d' \
         "$SCHEMA_FILE" > "$sqlite_schema"
-    
+
     log_info "Creating SQLite database..."
     sqlite3 "$SQLITE_DB_PATH" < "$sqlite_schema"
-    
+
     cat > "${SCRIPT_DIR}/.db_config" <<EOF
 DB_TYPE=sqlite
 SQLITE_DB_PATH=$SQLITE_DB_PATH
@@ -384,17 +550,30 @@ EOF
 # ============================================================================
 main() {
     parse_args "$@"
-    
+
     log_info "Webshop Database Setup"
     log_info "========================"
-    
+
     if [[ ! -f "$SCHEMA_FILE" ]]; then
         log_error "Schema file not found: $SCHEMA_FILE"
         exit 1
     fi
-    
+
+    # Install PostgreSQL if requested
+    if [[ "$INSTALL_PG" == "true" ]]; then
+        if is_postgres_installed; then
+            log_info "PostgreSQL is already installed."
+        else
+            log_info "PostgreSQL not found. Installing..."
+            install_postgres
+            log_success "PostgreSQL installed."
+            start_postgres
+            sleep 2
+        fi
+    fi
+
     load_env
-    
+
     # Run questionnaire if no .env and not non-interactive
     if [[ ! -f "$ENV_FILE" && "$NON_INTERACTIVE" != "true" ]]; then
         run_questionnaire
@@ -403,7 +582,7 @@ main() {
     elif [[ "$NON_INTERACTIVE" == "true" && ! -f "$ENV_FILE" ]]; then
         log_info "Running in non-interactive mode with defaults"
     fi
-    
+
     # Execute based on DB_TYPE
     if [[ "$DB_TYPE" == "postgresql" ]]; then
         if check_postgres && test_pg_connection; then
@@ -419,6 +598,7 @@ main() {
                 setup_sqlite
             else
                 log_error "PostgreSQL connection failed and sqlite3 not found"
+                log_info "Try: $0 --install-pg --non-interactive"
                 exit 1
             fi
         fi
@@ -431,13 +611,14 @@ main() {
             exit 1
         fi
     fi
-    
+
     log_success "Setup complete!"
     echo
     log_info "Next steps:"
     log_info "  1. Review .env and adjust if needed"
     log_info "  2. For Flask backend, copy .db_config values to backend/.env"
     log_info "  3. Run migrations with: flask db upgrade"
+    log_info "  4. Import data with: ./setup_and_import.sh"
 }
 
 main "$@"

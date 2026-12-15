@@ -1121,9 +1121,9 @@ def generate_all_books() -> List[Dict]:
         else:
             pub_year = random.randint(1990, 2023)
         
-        # Language (original)
+        # Language (original) - use 'en' for all books since our DB only has EU languages seeded
         if author.lower() in ["andrzej sapkowski"]:
-            lang = "pl"  # Polish original, but we'll use 'en' for our DB
+            lang = "en"  # Polish original, but we store as 'en' since 'pl' not in languages table
         else:
             lang = "en"
         

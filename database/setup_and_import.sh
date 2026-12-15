@@ -2,6 +2,12 @@
 # Full Bookstore Database Setup + Import
 # Runs setup_db.sh then imports all book data
 # Usage: ./setup_and_import.sh [setup_db.sh options]
+#
+# Examples:
+#   ./setup_and_import.sh                                  # Interactive setup + import
+#   ./setup_and_import.sh --non-interactive                # Non-interactive setup + import
+#   ./setup_and_import.sh --install-pg --non-interactive   # Install PG + setup + import
+#   ./setup_and_import.sh --force --non-interactive        # Force recreate + import
 
 set -euo pipefail
 
@@ -10,7 +16,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
+YELLOW='\033[0;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
@@ -24,7 +30,7 @@ main() {
     log_info "  Bookstore Full Setup + Import"
     log_info "========================================"
     echo
-    
+
     # Step 1: Run database setup
     log_info "Step 1: Setting up database..."
     if ! "$SCRIPT_DIR/setup_db.sh" "$@"; then
@@ -33,7 +39,7 @@ main() {
     fi
     log_success "Database setup complete"
     echo
-    
+
     # Step 2: Generate import data if not exists
     if [[ ! -d "$SCRIPT_DIR/import_data" ]]; then
         log_info "Step 2: Generating import data..."
@@ -46,7 +52,7 @@ main() {
         log_info "Step 2: Import data already exists, skipping generation"
     fi
     echo
-    
+
     # Step 3: Import data
     log_info "Step 3: Importing book data..."
     if ! python3 "$SCRIPT_DIR/import_books.py"; then
@@ -55,7 +61,7 @@ main() {
     fi
     log_success "Data import complete"
     echo
-    
+
     log_info "========================================"
     log_success "Full setup + import completed!"
     log_info "========================================"

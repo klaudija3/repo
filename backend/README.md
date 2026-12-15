@@ -15,51 +15,92 @@ Flask REST API for a bookstore webshop with authentication, catalogue management
 | Layer | Technology |
 |-------|------------|
 | Framework | Flask 3, SQLAlchemy 2.x |
-| Database | PostgreSQL 15+ (SQLite for dev) |
+| Database | PostgreSQL 15+ (SQLite for dev/testing) |
 | Auth | Flask-JWT-Extended, Argon2id |
 | Encryption | cryptography (AES-256-GCM) |
 | Email | Flask-Mail |
-| Migrations | Custom migrations module |
+| Migrations | Alembic |
 
-## Quick Start
+---
+
+## Table of Contents
+
+1. [Quick Start (Linux/Debian)](#quick-start-linuxdebian)
+2. [Other Platforms](#other-platforms)
+3. [Configuration](#configuration)
+4. [API Endpoints](#api-endpoints)
+5. [Project Structure](#project-structure)
+6. [Database](#database)
+7. [Testing](#testing)
+8. [Deployment](#deployment)
+
+---
+
+## Quick Start (Linux/Debian)
 
 ### Prerequisites
-- Python 3.11+
-- PostgreSQL 15+ (or SQLite for development)
 
-### 1. Database Setup
+- Python 3.11+
+- PostgreSQL 15+
+- `libpq-dev`, `python3-dev`, `build-essential` (for building Python packages)
+
+### Step 1: Install System Dependencies
+
 ```bash
-cd database
-chmod +x setup_db.sh
-./setup_db.sh              # Interactive first run (creates .env)
-# Creates: webshop database, 27 tables, seed data (sl/en languages)
+sudo apt update
+sudo apt install -y libpq-dev python3-dev build-essential postgresql postgresql-contrib
 ```
 
-### 2. Backend Setup
+### Step 2: Set Up the Database
+
 ```bash
-cd ../backend
+cd /home/kevin/Documents/RPO/devrepo/database
+chmod +x setup_db.sh
+./setup_db.sh --install-pg --non-interactive
+```
+
+This creates the `webshop` database, runs the schema (27 tables + 25+ languages), and saves connection info to `.db_config`.
+
+### Step 3: Import Seed Data (Optional)
+
+```bash
+./setup_and_import.sh --non-interactive
+```
+
+This generates and imports 1000+ books with EN/SI translations, publishers, suppliers, and categories.
+
+### Step 4: Backend Setup
+
+```bash
+cd /home/kevin/Documents/RPO/devrepo/backend
 chmod +x setup_env.sh
-./setup_env.sh             # Interactive .env creation
+./setup_env.sh
 # OR manually:
 cp .env.example .env
-# Edit .env with your values
+# Edit .env with your database credentials from database/.db_config
+```
 
+### Step 5: Install Python Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-### 3. Run
+### Step 6: Run the Backend
+
 ```bash
 # Development
 export FLASK_ENV=development
 python3 app.py
 # Starts on http://localhost:3000
 
-# Production
+# Production (with Gunicorn)
 export FLASK_ENV=production
 gunicorn -w 4 -b 0.0.0.0:3000 "app:create_app('production')"
 ```
 
-### 4. Verify
+### Step 7: Verify
+
 ```bash
 curl http://localhost:3000/health
 # {"status": "healthy"}
@@ -68,9 +109,27 @@ curl http://localhost:3000/
 # {"name": "Bookstore API", "version": "1.0.0", ...}
 ```
 
+---
+
+## Other Platforms
+
+Platform-specific setup guides are in the `docs/` directory:
+
+| Platform | Guide |
+|----------|-------|
+| Linux (Debian/Ubuntu) | `docs/setup/debian.md` |
+| Linux (Arch) | `docs/setup/arch.md` |
+| Linux (Fedora/RHEL) | `docs/setup/fedora.md` |
+| Linux (openSUSE/SUSE) | `docs/setup/suse.md` |
+| macOS | `docs/setup/macos.md` |
+| Windows | `docs/setup/windows.md` |
+
+---
+
 ## Configuration
 
-### Required Environment Variables (.env)
+### Required Environment Variables (`.env`)
+
 ```bash
 # Application
 FLASK_ENV=development
@@ -98,9 +157,12 @@ MAIL_DEFAULT_SENDER=noreply@bookstore.com
 ```
 
 ### Generate Keys
+
 ```bash
 openssl rand -base64 32  # Run 3 times for SECRET_KEY, JWT_SECRET_KEY, ENCRYPTION_KEY
 ```
+
+---
 
 ## API Endpoints
 
@@ -108,9 +170,12 @@ openssl rand -base64 32  # Run 3 times for SECRET_KEY, JWT_SECRET_KEY, ENCRYPTIO
 |-----------|--------|-------------|
 | `auth` | `/auth` | Register, login, profile, addresses, passwords |
 | `books` | `/api/books` | Catalogue, categories, publishers, reviews |
+| `cart` | `/api/cart` | Shopping cart operations |
+| `checkout` | `/api/checkout` | Quote calculation, order submission |
 | `stores` | `/api/stores` | Locations, hours, notices |
 
 ### Authentication
+
 ```
 POST   /auth/register           # Register new user
 POST   /auth/login              # Login, returns access+refresh tokens
@@ -128,6 +193,7 @@ POST   /auth/change-password    # Change password (authenticated)
 ```
 
 ### Books
+
 ```
 GET    /api/books               # List with filters, pagination
 GET    /api/books/<id>          # Get by ID
@@ -146,7 +212,25 @@ PUT    /api/books/<id>/reviews/<rid>  # Update own review
 DELETE /api/books/<id>/reviews/<rid>  # Delete own review
 ```
 
+### Cart
+
+```
+GET    /api/cart                # Get current user's cart
+POST   /api/cart/items          # Add item to cart
+PUT    /api/cart/items/<id>     # Update item quantity
+DELETE /api/cart/items/<id>     # Remove item from cart
+DELETE /api/cart                # Clear cart
+```
+
+### Checkout
+
+```
+POST   /api/checkout/quote      # Calculate quote (subtotal, tax, shipping, total)
+POST   /api/checkout/orders     # Submit order (guest or authenticated)
+```
+
 ### Stores
+
 ```
 GET    /api/stores              # List with geo search
 GET    /api/stores/<id>         # Get by ID
@@ -160,6 +244,8 @@ GET    /api/stores/<id>/notices # Active notices
 POST   /api/stores/<id>/notices # Create notice (admin)
 ```
 
+---
+
 ## Project Structure
 
 ```
@@ -169,78 +255,122 @@ backend/
 ├── database.py            # SQLAlchemy engine/session
 ├── utils.py               # Validators, decorators
 ├── email_service.py       # Email verification, password reset
-├── migrations.py          # Schema migrations
+├── alembic.ini            # Alembic migration configuration
+├── migrations/            # Alembic migration versions
+│   ├── env.py             # Alembic environment
+│   └── versions/          # Migration revision files
 ├── models/                # SQLAlchemy models
+│   ├── __init__.py        # Model exports
+│   ├── base.py            # SQLAlchemy Base + mixins
 │   ├── identity.py        # User, credentials, private data
-│   ├── catalogue.py       # Book, publisher, category
+│   ├── catalogue.py       # Book, publisher, category, languages
 │   ├── commerce.py        # Review, cart, order
 │   └── stores.py          # Store, hours, notices
 ├── routes/                # API blueprints
+│   ├── __init__.py        # Blueprint registration
 │   ├── auth.py            # /auth
 │   ├── books.py           # /api/books
+│   ├── cart.py            # /api/cart
+│   ├── checkout.py        # /api/checkout
 │   └── stores.py          # /api/stores
 ├── services/              # Business logic
 │   ├── auth_service.py    # Auth + encryption
 │   ├── book_service.py    # Book operations
+│   ├── cart_service.py    # Cart operations
+│   ├── checkout_service.py # Checkout + order creation
+│   ├── encryption.py      # AES-256-GCM encryption
 │   └── store_service.py   # Store operations
+├── tests/                 # pytest test suite
+│   ├── conftest.py        # pytest fixtures
+│   ├── test_auth.py       # Auth endpoint tests
+│   ├── test_books.py      # Book endpoint tests
+│   └── test_cart.py       # Cart endpoint tests
 ├── docs/                  # Documentation
 ├── setup_env.sh           # Interactive .env wizard
-└── requirements.txt       # Dependencies
+├── requirements.txt       # Production dependencies
+├── requirements-test.txt  # Test dependencies
+└── .env.example           # Example environment file
 ```
+
+---
 
 ## Database
 
-27 tables across 4 domains:
+27 core tables across 4 domains:
 
 | Domain | Tables |
 |--------|--------|
 | Identity & Auth | users, user_credentials, user_private_data, user_addresses, password_reset_tokens |
-| Catalogue | languages, publishers, suppliers, categories, books, book_translations, book_images, book_image_translations |
+| Catalogue | languages (25+), publishers, suppliers, categories, books, book_translations, book_images, book_image_translations, book_specifications |
 | Commerce | reviews, carts, cart_items, orders, order_items, order_contact_data, order_addresses |
 | Stores | stores, store_translations, store_opening_hours, store_notices, store_notice_translations, store_images, store_image_translations |
 
-Run setup: `cd database && ./setup_db.sh`
+Database setup: `cd /home/kevin/Documents/RPO/devrepo/database && ./setup_db.sh`
 
-## Development
+---
+
+## Testing
 
 ```bash
-# Install deps
-pip install -r requirements.txt
+# Install test dependencies
+pip install -r requirements-test.txt
 
 # Run tests
 export FLASK_ENV=testing
-pytest -v
+python -m pytest tests/ -v
 
 # With coverage
-pytest --cov=. --cov-report=html
+python -m pytest tests/ --cov=. --cov-report=html
 ```
+
+---
 
 ## Deployment
 
 ### Production (systemd + Nginx)
-```bash
-# See docs/deployment/production.md for full guide
-# Gunicorn service + Nginx reverse proxy + SSL (Let's Encrypt)
-```
+
+See `docs/deployment/production.md` for full guide:
+- Gunicorn service + Nginx reverse proxy + SSL (Let's Encrypt)
 
 ### Docker
+
+See `docs/deployment/docker.md`:
 ```bash
-# See docs/deployment/docker.md
 docker-compose up -d
 ```
 
-## Documentation
+---
 
-| Topic | File |
-|-------|------|
-| API Reference | `docs/api/` |
-| Database Schema | `docs/database/schema.md` |
-| Relationships | `docs/database/relationships.md` |
-| Local Setup | `docs/development/setup.md` |
-| Environment Config | `docs/development/env-config.md` |
-| Testing | `docs/development/testing.md` |
-| Production Deploy | `docs/deployment/production.md` |
-| Docker | `docs/deployment/docker.md` |
+## Troubleshooting
+
+### psycopg2 build fails
+
+If you see `fatal error: pg_config.h: No such file or directory`:
+
+```bash
+# Debian/Ubuntu
+sudo apt update
+sudo apt install -y libpq-dev python3-dev build-essential
+
+# Then use psycopg2-binary (already in requirements.txt)
+pip install -r requirements.txt
+```
+
+### ProductionConfig TESTING error
+
+If Gunicorn fails with `AttributeError: type object 'ProductionConfig' has no attribute 'TESTING'`:
+
+This has been fixed - `TESTING = False` is now defined in the base `Config` class.
+
+### Duplicate key errors on import
+
+The import script (`import_books.py`) now truncates tables before importing, making it safe to re-run:
+
+```bash
+./setup_and_import.sh --non-interactive
+```
+
+---
 
 ## License
 

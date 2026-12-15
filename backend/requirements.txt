@@ -9,8 +9,8 @@ Flask-JWT-Extended==4.7.1
 Flask-Mail==0.9.1
 
 # Database
-psycopg2==2.9.11
-SQLAlchemy==2.0.23
+psycopg==3.3.10
+SQLAlchemy==2.0.36
 
 # Authentication & Security
 Werkzeug==3.1.5
