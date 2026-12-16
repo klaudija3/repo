@@ -1,5 +1,7 @@
 # Database Setup — Windows
 
+> **REPO_DIR**: The directory where you cloned the git repository. Replace `$REPO_DIR` with your actual path (e.g., `C:\Users\yourname\Documents\RPO\devrepo`) or set it: `set REPO_DIR=C:\path\to\devrepo`
+
 This guide covers installing PostgreSQL and setting up the webshop database on Windows.
 
 ## 1. Install PostgreSQL
@@ -38,7 +40,7 @@ Add it to your system PATH or use the full path when running commands.
 From the `devrepo/database` directory:
 
 ```powershell
-cd /home/kevin/Documents/RPO/devrepo/database
+cd $REPO_DIR/database
 setup_db.bat --non-interactive
 ```
 
@@ -62,7 +64,7 @@ setup_and_import.bat  # or setup_and_import.sh if using Git Bash/WSL
 ## 5. Configure the Backend
 
 ```powershell
-cd /home/kevin/Documents/RPO/devrepo/backend
+cd $REPO_DIR/backend
 copy .env.example .env
 # Edit .env with your database credentials
 

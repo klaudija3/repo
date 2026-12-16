@@ -1,5 +1,7 @@
 # Database Setup — openSUSE / SUSE Linux Enterprise
 
+> **REPO_DIR**: The directory where you cloned the git repository. Replace `$REPO_DIR` with your actual path (e.g., `/home/yourname/Documents/RPO/devrepo`) or export it: `export REPO_DIR=/path/to/devrepo`
+
 This guide covers installing PostgreSQL and setting up the webshop database on openSUSE Leap, Tumbleweed, and SUSE Linux Enterprise.
 
 ## 1. Install System Dependencies
@@ -28,7 +30,7 @@ sudo systemctl enable postgresql
 From the `devrepo/database` directory:
 
 ```bash
-cd /home/kevin/Documents/RPO/devrepo/database
+cd $REPO_DIR/database
 chmod +x setup_db.sh
 ./setup_db.sh --install-pg --non-interactive
 ```
@@ -42,7 +44,7 @@ chmod +x setup_db.sh
 ## 5. Configure the Backend
 
 ```bash
-cd /home/kevin/Documents/RPO/devrepo/backend
+cd $REPO_DIR/backend
 cp .env.example .env
 # Edit .env with your database credentials
 

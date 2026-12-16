@@ -18,11 +18,14 @@ def sql_escape(s: str) -> str:
     """Escape single quotes for SQL."""
     return s.replace("'", "''")
 
+# Repository directory (directory where this script lives)
+SCRIPT_DIR = Path(__file__).parent.absolute()
+
 # ============================================================================
 # CONFIGURATION
 # ============================================================================
 TARGET_BOOK_COUNT = 1000
-OUTPUT_DIR = "/home/kevin/Documents/RPO/devrepo/database/import_data"
+OUTPUT_DIR = SCRIPT_DIR / "import_data"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # ============================================================================

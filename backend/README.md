@@ -1,5 +1,7 @@
 # Bookstore Backend
 
+> **REPO_DIR**: The directory where you cloned the git repository. Replace `$REPO_DIR` with your actual path (e.g., `/home/yourname/Documents/RPO/devrepo`) or export it: `export REPO_DIR=/path/to/devrepo`
+
 Flask REST API for a bookstore webshop with authentication, catalogue management, and physical store locations.
 
 ## Features
@@ -54,7 +56,7 @@ sudo apt install -y libpq-dev python3-dev build-essential postgresql postgresql-
 ### Step 2: Set Up the Database
 
 ```bash
-cd /home/kevin/Documents/RPO/devrepo/database
+cd $REPO_DIR/database
 chmod +x setup_db.sh
 ./setup_db.sh --install-pg --non-interactive
 ```
@@ -72,7 +74,7 @@ This generates and imports 1000+ books with EN/SI translations, publishers, supp
 ### Step 4: Backend Setup
 
 ```bash
-cd /home/kevin/Documents/RPO/devrepo/backend
+cd $REPO_DIR/backend
 chmod +x setup_env.sh
 ./setup_env.sh
 # OR manually:
@@ -305,7 +307,7 @@ backend/
 | Commerce | reviews, carts, cart_items, orders, order_items, order_contact_data, order_addresses |
 | Stores | stores, store_translations, store_opening_hours, store_notices, store_notice_translations, store_images, store_image_translations |
 
-Database setup: `cd /home/kevin/Documents/RPO/devrepo/database && ./setup_db.sh`
+Database setup: `cd $REPO_DIR/database && ./setup_db.sh`
 
 ---
 

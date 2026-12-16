@@ -1,4 +1,6 @@
-# Database Setup — Debian / Ubuntu
+# Bookstore Database Setup — Debian / Ubuntu
+
+> **REPO_DIR**: The directory where you cloned the git repository. Replace `$REPO_DIR` with your actual path (e.g., `/home/yourname/Documents/RPO/devrepo`) or export it: `export REPO_DIR=/path/to/devrepo`
 
 This guide covers installing PostgreSQL and setting up the webshop database on Debian, Ubuntu, Linux Mint, Pop!_OS, and similar Debian-based distributions.
 
@@ -21,7 +23,7 @@ sudo apt install -y \
 From the `devrepo/database` directory:
 
 ```bash
-cd /home/kevin/Documents/RPO/devrepo/database
+cd $REPO_DIR/database
 chmod +x setup_db.sh
 ./setup_db.sh --install-pg --non-interactive
 ```
@@ -45,7 +47,7 @@ This generates 1000+ books with Slovenian and English translations, then imports
 From `devrepo/backend`:
 
 ```bash
-cd /home/kevin/Documents/RPO/devrepo/backend
+cd $REPO_DIR/backend
 
 # Copy database config from database setup
 # The .db_config file contains PG_HOST, PG_PORT, PG_DBNAME, PG_USER, PG_PASSWORD
