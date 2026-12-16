@@ -238,6 +238,7 @@ install_postgres() {
     case "$os" in
         linux)
             install_postgres_linux
+            init_postgres_cluster
             ;;
         macos)
             install_postgres_macos
@@ -248,6 +249,124 @@ install_postgres() {
             exit 1
             ;;
     esac
+
+    # Start PostgreSQL service
+    start_postgres
+
+    # Wait for PostgreSQL to be ready
+    local retries=30
+    while [[ $retries -gt 0 ]]; do
+        if pg_isready -h "$PG_HOST" -p "$PG_PORT" >/dev/null 2>&1; then
+            break
+        fi
+        sleep 1
+        retries=$((retries - 1))
+    done
+
+    if [[ $retries -eq 0 ]]; then
+        log_error "PostgreSQL failed to start after installation."
+        exit 1
+    fi
+
+    # Configure authentication: set postgres password and enable TCP password auth
+    configure_postgres_auth
+}
+
+# Initialize the PostgreSQL data cluster if not already done
+init_postgres_cluster() {
+    local distro
+    distro=$(detect_linux_distro)
+
+    case "$distro" in
+        debian|ubuntu|linuxmint|pop)
+            # Debian/Ubuntu usually auto-initializes via postgresql-common
+            if ! ls /etc/postgresql/*/main 2>/dev/null | grep -q .; then
+                log_info "Initializing PostgreSQL cluster (Debian/Ubuntu)..."
+                sudo pg_createcluster 17 main --start 2>/dev/null || \
+                sudo pg_createcluster 16 main --start 2>/dev/null || \
+                sudo pg_createcluster 15 main --start 2>/dev/null || \
+                log_warn "Could not auto-initialize PostgreSQL cluster"
+            fi
+            ;;
+        arch|manjaro)
+            if [[ ! -d "/var/lib/postgres/data" ]]; then
+                log_info "Initializing PostgreSQL cluster (Arch)..."
+                sudo -u postgres initdb -D /var/lib/postgres/data 2>/dev/null || \
+                log_warn "Could not auto-initialize PostgreSQL cluster"
+            fi
+            ;;
+        fedora|rhel|centos|rocky|alma)
+            if [[ ! -d "/var/lib/pgsql/data" ]]; then
+                log_info "Initializing PostgreSQL cluster (RHEL)..."
+                sudo postgresql-setup --initdb 2>/dev/null || \
+                log_warn "Could not auto-initialize PostgreSQL cluster"
+            fi
+            ;;
+        opensuse*|sles|suse)
+            # openSUSE usually auto-initializes
+            :
+            ;;
+    esac
+}
+
+# Configure PostgreSQL authentication for password-based TCP connections
+configure_postgres_auth() {
+    local distro
+    distro=$(detect_linux_distro)
+    local pg_hba=""
+
+    # Find pg_hba.conf location
+    case "$distro" in
+        debian|ubuntu|linuxmint|pop)
+            pg_hba=$(sudo ls /etc/postgresql/*/main/pg_hba.conf 2>/dev/null | head -1)
+            ;;
+        arch|manjaro)
+            pg_hba="/var/lib/postgres/data/pg_hba.conf"
+            ;;
+        fedora|rhel|centos|rocky|alma)
+            pg_hba=$(sudo ls /var/lib/pgsql/*/data/pg_hba.conf 2>/dev/null | head -1)
+            ;;
+        opensuse*|sles|suse)
+            pg_hba=$(sudo ls /var/lib/pgsql/data/pg_hba.conf 2>/dev/null | head -1)
+            ;;
+    esac
+
+    if [[ -z "$pg_hba" || ! -f "$pg_hba" ]]; then
+        log_warn "Could not find pg_hba.conf. Skipping auth configuration."
+        log_info "You may need to configure PostgreSQL authentication manually."
+        return 0
+    fi
+
+    # Set postgres user password (default: 'postgres' for seamless first-time setup)
+    local pg_pass="${PG_PASSWORD:-postgres}"
+    log_info "Setting postgres user password..."
+    sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD '$pg_pass';" 2>/dev/null || \
+        log_warn "Could not set postgres password via psql."
+
+    # Backup pg_hba.conf before modifying
+    sudo cp "$pg_hba" "${pg_hba}.bak.webshop" 2>/dev/null || true
+
+    # Replace peer auth with md5 for local and TCP connections
+    sudo sed -i \
+        -e 's/^local\s\+all\s\+all\s\+peer/local   all             all                                     md5/' \
+        -e 's/^local\s\+all\s\+postgres\s\+peer/local   all             postgres                                md5/' \
+        -e 's/^host\s\+all\s\+all\s\+127\.0\.0\.1\/32\s\+peer/host    all             all             127.0.0.1\/32            md5/' \
+        -e 's/^host\s\+all\s\+all\s\+::1\/128\s\+peer/host    all             all             ::1\/128                 md5/' \
+        "$pg_hba" 2>/dev/null || true
+
+    # Reload PostgreSQL to apply auth changes
+    case "$distro" in
+        debian|ubuntu|linuxmint|pop)
+            sudo systemctl reload postgresql 2>/dev/null || sudo service postgresql reload 2>/dev/null || true
+            ;;
+        *)
+            sudo systemctl reload postgresql 2>/dev/null || true
+            ;;
+    esac
+
+    # Store the password for use by the rest of the script
+    PG_PASSWORD="$pg_pass"
+    log_success "PostgreSQL authentication configured."
 }
 
 start_postgres_linux() {
