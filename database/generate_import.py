@@ -8,6 +8,7 @@ import csv
 import random
 import uuid
 from datetime import datetime
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import List, Dict, Optional
 import json
@@ -1368,14 +1369,14 @@ def write_import_sql(books: List[Dict]):
         f.write(f"-- Generated: {datetime.now().isoformat()}\n")
         f.write(f"-- Total books: {len(books)}\n\n")
         
-        f.write("BEGIN;\n\n")
+        f.write("BEGIN;\nLOCK TABLE publishers, suppliers, categories, book_images IN SHARE ROW EXCLUSIVE MODE;\n\n")
         
         # Publishers
         publishers_set = sorted(set(b["publisher"] for b in books))
         f.write("-- Publishers\n")
         for i, name in enumerate(publishers_set, 1):
             website = next((w for n, w in PUBLISHERS if n == name), "https://example.com")
-            f.write(f"INSERT INTO publishers (id, name, website, created_at) VALUES ({i}, '{sql_escape(name)}', '{website}', NOW()) ON CONFLICT (id) DO NOTHING;\n")
+            f.write(f"INSERT INTO publishers (id, name, website, created_at) OVERRIDING SYSTEM VALUE VALUES ({i}, '{sql_escape(name)}', '{website}', NOW()) ON CONFLICT (id) DO NOTHING;\n")
         f.write("\n")
         
         # Suppliers
@@ -1383,7 +1384,7 @@ def write_import_sql(books: List[Dict]):
         f.write("-- Suppliers\n")
         for i, name in enumerate(suppliers_set, 1):
             website = next((w for n, w in SUPPLIERS if n == name), "https://example.com")
-            f.write(f"INSERT INTO suppliers (id, name, website, created_at) VALUES ({i}, '{sql_escape(name)}', '{website}', NOW()) ON CONFLICT (id) DO NOTHING;\n")
+            f.write(f"INSERT INTO suppliers (id, name, website, created_at) OVERRIDING SYSTEM VALUE VALUES ({i}, '{sql_escape(name)}', '{website}', NOW()) ON CONFLICT (id) DO NOTHING;\n")
         f.write("\n")
         
         # Categories (hierarchical)
@@ -1407,7 +1408,7 @@ def write_import_sql(books: List[Dict]):
                     parent = cat_map.get(pname)
                     break
             parent_sql = parent if parent else "NULL"
-            f.write(f"INSERT INTO categories (id, name, parent_id, created_at) VALUES ({i}, '{sql_escape(name)}', {parent_sql}, NOW()) ON CONFLICT (id) DO NOTHING;\n")
+            f.write(f"INSERT INTO categories (id, name, parent_id, created_at) OVERRIDING SYSTEM VALUE VALUES ({i}, '{sql_escape(name)}', {parent_sql}, NOW()) ON CONFLICT (id) DO NOTHING;\n")
             cat_map[name] = i
         f.write("\n")
         
@@ -1437,7 +1438,7 @@ def write_import_sql(books: List[Dict]):
         for i, b in enumerate(books, 1):
             safe_title = "".join(c if c.isalnum() else "_" for c in b["title"][:50])
             image_path = f"/covers/{b['isbn']}_{safe_title}.jpg"
-            f.write(f"INSERT INTO book_images (id, book_id, image_path, display_order, is_primary, created_at) SELECT {i}, id, '{image_path}', 0, TRUE, NOW() FROM books WHERE isbn = '{b['isbn']}' ON CONFLICT (id) DO NOTHING;\n")
+            f.write(f"INSERT INTO book_images (id, book_id, image_path, display_order, is_primary, created_at) OVERRIDING SYSTEM VALUE SELECT {i}, id, '{image_path}', 0, TRUE, NOW() FROM books WHERE isbn = '{b['isbn']}' ON CONFLICT (id) DO NOTHING;\n")
         f.write("\n")
         
         # Book image translations
@@ -1446,6 +1447,14 @@ def write_import_sql(books: List[Dict]):
             f.write(f"INSERT INTO book_image_translations (image_id, language_code, alt_text) VALUES ({i}, 'en', 'Cover of {sql_escape(b['title'])} by {sql_escape(b['author'])}') ON CONFLICT DO NOTHING;\n")
             f.write(f"INSERT INTO book_image_translations (image_id, language_code, alt_text) VALUES ({i}, 'sl', 'Ovirka knjige {sql_escape(b['si_title'])} avtorja {sql_escape(b['author'])}') ON CONFLICT DO NOTHING;\n")
         
+        f.write("\n-- Advance identity sequences past imported IDs without rewinding them.\n")
+        for table in ('publishers', 'suppliers', 'categories', 'book_images'):
+            sequence = f"pg_get_serial_sequence('{table}', 'id')::regclass"
+            f.write(
+                f"SELECT setval({sequence}, GREATEST(MAX(id), pg_sequence_last_value({sequence}))) "
+                f"FROM {table} HAVING COUNT(*) > 0;\n"
+            )
+
         f.write("\nCOMMIT;\n")
     
     print(f"SQL import file written to {OUTPUT_DIR}/import_books.sql")

@@ -1,7 +1,13 @@
 <script setup>
-import { t } from '../i18n'
+import { locale, t } from '../i18n'
 import BookCard from '../components/BookCard.vue'
-import { books } from '../services/bookService'
+import { useCatalogueRequest } from '../composables/useCatalogueRequest'
+import { getBooks } from '../services/bookService'
+
+const { data, error, loading } = useCatalogueRequest(
+  () => ({ page_size: 3, lang: locale.value }),
+  getBooks,
+)
 </script>
 <template>
   <section class="hero">
@@ -11,5 +17,10 @@ import { books } from '../services/bookService'
     <RouterLink class="button" to="/books">{{ t('Razišči knjige') }}</RouterLink>
   </section>
   <h2>{{ t('Izbrane knjige') }}</h2>
-  <div class="grid"><BookCard v-for="book in books.slice(0, 3)" :key="book.id" :book="book" /></div>
+  <p v-if="loading" role="status">{{ t('Nalaganje knjig…') }}</p>
+  <p v-else-if="error" role="alert">{{ t('Knjig ni bilo mogoče naložiti.') }}</p>
+  <p v-else-if="!data.books.length">{{ t('Ni najdenih knjig.') }}</p>
+  <div v-else class="grid">
+    <BookCard v-for="book in data.books" :key="book.id" :book="book" />
+  </div>
 </template>

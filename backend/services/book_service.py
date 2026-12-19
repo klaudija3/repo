@@ -158,13 +158,15 @@ class BookService:
 
         if search:
             search_term = f"%{search}%"
-            query = query.join(Book.translations).filter(
+            query = query.filter(
                 or_(
                     Book.title.ilike(search_term),
                     Book.author.ilike(search_term),
                     Book.isbn.ilike(search_term),
-                    BookTranslation.title.ilike(search_term),
-                    BookTranslation.description.ilike(search_term),
+                    Book.translations.any(or_(
+                        BookTranslation.title.ilike(search_term),
+                        BookTranslation.description.ilike(search_term),
+                    )),
                 )
             )
 
