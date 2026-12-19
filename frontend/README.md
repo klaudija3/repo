@@ -1,44 +1,43 @@
-# .
+# Knjižni kotiček – frontend
 
-This template should help get you started developing with Vue 3 in Vite.
+Spletni vmesnik knjigarne uporablja Vue 3 in Vite.
 
-## Recommended IDE Setup
+## Namestitev in zagon
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+Potrebuješ Node.js 22.18 ali novejšo različico iz veje 22.x oziroma Node.js 24.12 ali novejši ter npm.
 
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+Iz korenske mape repozitorija zaženi:
 
 ```sh
+cd frontend
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
 npm run dev
 ```
 
-### Compile and Minify for Production
+Odpri naslov, ki ga izpiše Vite. Privzeto je to http://localhost:5173.
 
-```sh
-npm run build
+## Povezava z zaledjem
+
+Za prikaz knjig zaženi Flask API v ločenem terminalu in uvozi začetne podatke. Postopek je opisan v [navodilih za zaledje](../backend/README.md#quick-start-linuxdebian) in [navodilih za podatkovno bazo](../database/README.md#quick-start).
+
+Med razvojem Vite posreduje zahteve na `/api` do `http://127.0.0.1:3000`. Če uporabljaš drug API, ustvari datoteko `frontend/.env.local` in nastavi njegov polni osnovni URL, vključno s predpono `/api`.
+
+```dotenv
+VITE_API_URL=http://localhost:3001/api
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+Po spremembi nastavitve ponovno zaženi Vite. Dosegljivost privzetega API-ja lahko preveriš na http://127.0.0.1:3000/health.
 
-```sh
-npm run lint
-```
+## Gradnja, testi in lint
+
+Naslednje ukaze zaženi iz mape `frontend`.
+
+| Ukaz | Namen |
+| --- | --- |
+| `npm run build` | Ustvari produkcijsko gradnjo v mapi `dist`. |
+| `npm run preview` | Lokalno prikaže že zgrajeno različico. |
+| `npm run test` | Enkrat zažene zbirko testov Vitest. |
+| `npm run test:watch` | Ob spremembah samodejno ponovno zažene teste. |
+| `npm run lint` | Zažene Oxlint in ESLint ter samodejno popravi podprte kršitve. |
+
+Datoteke `*.test.js` dodaj poleg kode, ki jo testirajo. Testne funkcije uvozi iz `vitest`. Za teste shrambe Pinia v `beforeEach` ustvari svežo instanco. Komponente izriši z `mount` iz `@vue/test-utils` in dodaj potrebne vtičnike. Vitest za preverjanje DOM-a uporablja jsdom.

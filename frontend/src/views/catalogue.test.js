@@ -1,16 +1,10 @@
 import assert from 'node:assert/strict'
-import { after, test } from 'node:test'
-import { createServer } from 'vite'
+import { afterEach, test } from 'vitest'
+import api from '../services/api'
+import { getBook, getBooks, getCategories } from '../services/bookService'
 
-const server = await createServer({
-  configFile: false,
-  server: { middlewareMode: true, ws: false },
-  appType: 'custom',
-})
-after(() => server.close())
-
-const { default: api } = await server.ssrLoadModule('/src/services/api.js')
-const { getBook, getBooks, getCategories } = await server.ssrLoadModule('/src/services/bookService.js')
+const defaultAdapter = api.defaults.adapter
+afterEach(() => { api.defaults.adapter = defaultAdapter })
 
 const category = { id: 'finance', name: 'Finance' }
 const book = { id: 'book-1', title: '[SI] Psihologija denarja', category, price_cents: 1950 }
