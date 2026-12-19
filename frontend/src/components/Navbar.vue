@@ -1,4 +1,5 @@
 <script setup>
+import { ref, watch } from 'vue'
 import { t, locale, setLanguage } from '../i18n'
 import { useAuthStore } from '../stores/auth'
 import { useCartStore } from '../stores/cart'
@@ -6,7 +7,22 @@ import { useRouter } from 'vue-router'
 const auth = useAuthStore()
 const cart = useCartStore()
 const router = useRouter()
-function logout() { auth.logout(); router.push('/') }
+const logoutError = ref(false)
+let loggingOut = false
+watch(() => auth.user, user => {
+  if (!user && !loggingOut && router.currentRoute.value.meta.requiresAuth) router.replace('/login')
+})
+async function logout() {
+  logoutError.value = false
+  loggingOut = true
+  const request = auth.logout().catch(() => { logoutError.value = true })
+  try {
+    await router.replace('/')
+  } finally {
+    loggingOut = false
+  }
+  await request
+}
 </script>
 <template>
   <header class="header">
@@ -17,7 +33,7 @@ function logout() { auth.logout(); router.push('/') }
         <RouterLink to="/books">{{ t('Knjige') }}</RouterLink>
         <RouterLink to="/cart">{{ t('Košarica') }} ({{ cart.count }})</RouterLink>
         <template v-if="auth.user">
-          <RouterLink to="/dashboard">{{ t('Moj račun') }}</RouterLink>
+          <RouterLink to="/dashboard">{{ auth.user.name }}</RouterLink>
           <button class="secondary" @click="logout">{{ t('Odjava') }}</button>
         </template>
         <template v-else>
@@ -30,6 +46,7 @@ function logout() { auth.logout(); router.push('/') }
         <button type="button" class="secondary" :aria-pressed="locale === 'en'" @click="setLanguage('en')">EN</button>
       </div>
     </nav>
+    <p v-if="logoutError" class="error" role="alert">{{ t('Strežnik ni potrdil odjave.') }}</p>
   </header>
 </template>
 <style scoped>

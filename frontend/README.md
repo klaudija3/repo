@@ -20,7 +20,7 @@ Odpri naslov, ki ga izpiše Vite. Privzeto je to http://localhost:5173.
 
 Za prikaz knjig zaženi Flask API v ločenem terminalu in uvozi začetne podatke. Postopek je opisan v [navodilih za zaledje](../backend/README.md#quick-start-linuxdebian) in [navodilih za podatkovno bazo](../database/README.md#quick-start).
 
-Med razvojem Vite posreduje zahteve na `/api` do `http://127.0.0.1:3000`. Če uporabljaš drug API, ustvari datoteko `frontend/.env.local` in nastavi njegov polni osnovni URL, vključno s predpono `/api`.
+Med razvojem Vite posreduje zahteve na `/api` in `/auth` do `http://127.0.0.1:3000`. Če uporabljaš drug API, ustvari datoteko `frontend/.env.local` in nastavi njegov polni osnovni URL, vključno s predpono `/api`. Prijava uporablja `/auth` na istem zaledju.
 
 ```dotenv
 VITE_API_URL=http://localhost:3001/api

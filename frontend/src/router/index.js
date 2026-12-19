@@ -14,9 +14,11 @@ const router = createRouter({
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
 })
-router.beforeEach(to => {
+export async function requireSession(to) {
   const auth = useAuthStore()
-  if (to.meta.requiresAuth && !auth.user) return '/login'
-})
+  const user = await auth.restoreSession()
+  if (to.meta.requiresAuth && !user) return '/login'
+}
+router.beforeEach(requireSession)
 export default router
 
