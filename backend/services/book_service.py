@@ -172,10 +172,21 @@ class BookService:
 
         # Sorting
         sort_column = getattr(Book, sort_by, Book.created_at)
+        if sort_by == 'title':
+            translated_title = (
+                select(BookTranslation.title)
+                .where(
+                    BookTranslation.book_id == Book.id,
+                    BookTranslation.language_code == language_code,
+                )
+                .correlate(Book)
+                .scalar_subquery()
+            )
+            sort_column = func.coalesce(translated_title, Book.title)
         if sort_order == 'desc':
-            query = query.order_by(desc(sort_column))
+            query = query.order_by(desc(sort_column), Book.id)
         else:
-            query = query.order_by(sort_column)
+            query = query.order_by(sort_column, Book.id)
 
         # Pagination
         total = query.count()

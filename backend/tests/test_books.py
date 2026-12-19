@@ -55,6 +55,13 @@ class TestBooksList:
         data = resp.get_json()
         # Should not error, just default sort
 
+    def test_list_books_sorts_localized_titles_before_pagination(self, client, seed_books):
+        response = client.get('/api/books?lang=sl&sort_by=title&sort_order=asc&page_size=1')
+        assert response.status_code == 200
+        data = response.get_json()
+        assert [book['title'] for book in data['books']] == ['Druga knjiga']
+        assert data['pagination']['pages'] == 2
+
     def test_list_books_search(self, client, seed_books):
         """Test search parameter."""
         resp = client.get('/api/books?search=First')

@@ -26,6 +26,24 @@ const messages = {
   "Iskanje knjig": "Search books",
   "Išči po naslovu ali avtorju": "Search by title or author",
   "Kategorija": "Category",
+  "Razvrsti knjige": "Sort books",
+  "Najnovejše": "Newest first",
+  "Cena od najnižje": "Price low to high",
+  "Cena od najvišje": "Price high to low",
+  "Naslov od A do Ž": "Title A to Z",
+  "Najnižja cena (€)": "Minimum price (€)",
+  "Najvišja cena (€)": "Maximum price (€)",
+  "Uporabi cenovni filter": "Apply price filter",
+  "Najnižja cena ne sme presegati najvišje.": "The minimum price must not exceed the maximum.",
+  "Naslovnica knjige {title}": "Cover of {title}",
+  "Format": "Format",
+  "Trda vezava": "Hardcover",
+  "Mehka vezava": "Paperback",
+  "E-knjiga": "Ebook",
+  "Zvočna knjiga": "Audiobook",
+  "Drugo": "Other",
+  "Na zalogi": "In stock",
+  "Ni na zalogi": "Out of stock",
   "Vse kategorije": "All categories",
   "Ni najdenih knjig.": "No books found.",
   "← Nazaj na knjige": "← Back to books",
@@ -102,8 +120,10 @@ export function setLanguage(language) {
   if (language === 'sl' || language === 'en') locale.value = language
 }
 watch(locale, language => {
-  document.documentElement.lang = language
-  document.title = t('Knjižni kotiček')
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = language
+    document.title = t('Knjižni kotiček')
+  }
   try { localStorage.setItem('bookshop-language', language) } catch { /* storage unavailable */ }
 }, { immediate: true })
 
